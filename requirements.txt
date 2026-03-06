@@ -1,0 +1,45 @@
+# 智能面试官 v2.0 依赖
+
+# === 核心框架 ===
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-dotenv>=1.0.0
+
+# === LangChain ===
+langchain>=0.3.0
+langchain-openai>=0.2.0
+langchain-community>=0.3.0
+langchain-qdrant>=0.2.0
+
+# === 向量数据库 ===
+qdrant-client>=1.7.0
+
+# === 检索增强 ===
+rank-bm25>=0.2.2
+jieba>=0.42.1
+
+# === Redis ===
+redis>=5.0.0
+
+# === 文档解析 ===
+pypdf>=4.0.0
+docx2txt>=0.8
+unstructured>=0.10.0
+beautifulsoup4>=4.12.0
+
+# === 搜索 ===
+google-search-results>=2.4.0
+
+# === 图表 ===
+matplotlib>=3.8.0
+numpy>=1.24.0
+
+# === MCP ===
+mcp>=1.0.0
+starlette>=0.27.0
+
+# === OpenAI (TTS) ===
+openai>=1.10.0
+
+# === YAML (Skills) ===
+pyyaml>=6.0

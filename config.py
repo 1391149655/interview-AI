@@ -1,0 +1,93 @@
+"""
+统一配置管理模块
+从 .env 文件加载所有配置项，提供工厂方法创建常用对象。
+"""
+import os
+from dotenv import load_dotenv
+from pathlib import Path
+
+# 加载 .env
+load_dotenv(Path(__file__).parent / ".env")
+
+# ========== LLM 配置 ==========
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+LLM_API_BASE = os.getenv("LLM_API_BASE", "https://api.siliconflow.cn/v1")
+LLM_MODEL = os.getenv("LLM_MODEL", "Qwen/Qwen2.5-32B-Instruct")
+LLM_MODEL_FAST = os.getenv("LLM_MODEL_FAST", "Qwen/Qwen2.5-7B-Instruct")
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
+
+# ========== TTS 配置 ==========
+TTS_MODEL = os.getenv("TTS_MODEL", "FunAudioLLM/CosyVoice2-0.5B")
+TTS_VOICE = os.getenv("TTS_VOICE", "speech:wusij:11wg2rqmjf:etmlhlorymvwznzzbvbc")
+
+# ========== 搜索 ==========
+SERPAPI_API_KEY = os.getenv("SERPAPI_API_KEY", "")
+os.environ["SERPAPI_API_KEY"] = SERPAPI_API_KEY
+
+# ========== Redis ==========
+REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+
+# ========== Qdrant ==========
+QDRANT_PATH = os.getenv("QDRANT_PATH", "local_qdrant")
+QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "interview-knowledge")
+
+# ========== 端口 ==========
+SERVER_PORT = int(os.getenv("SERVER_PORT", "8000"))
+MCP_PORT = int(os.getenv("MCP_PORT", "8001"))
+
+# ========== 路径 ==========
+STATIC_DIR = Path(__file__).parent / "static"
+STATIC_IMAGE_DIR = STATIC_DIR / "images"
+SKILLS_DIR = Path(__file__).parent / "skills"
+
+# 确保目录存在
+STATIC_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def get_llm(temperature=0.4, max_tokens=2000):
+    """创建 ChatOpenAI 实例（主模型）"""
+    from langchain_openai import ChatOpenAI
+    return ChatOpenAI(
+        model=LLM_MODEL,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        openai_api_key=LLM_API_KEY,
+        openai_api_base=LLM_API_BASE,
+        tiktoken_model_name="gpt-4",
+    )
+
+
+def get_fast_llm(temperature=0.1, max_tokens=50):
+    """创建轻量 ChatOpenAI 实例（用于阶段检测等简单任务）"""
+    from langchain_openai import ChatOpenAI
+    return ChatOpenAI(
+        model=LLM_MODEL_FAST,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        openai_api_key=LLM_API_KEY,
+        openai_api_base=LLM_API_BASE,
+        tiktoken_model_name="gpt-4",
+    )
+
+
+def get_embeddings():
+    """创建 Embeddings 实例"""
+    from langchain_openai import OpenAIEmbeddings
+    return OpenAIEmbeddings(
+        model=EMBEDDING_MODEL,
+        openai_api_key=LLM_API_KEY,
+        openai_api_base=LLM_API_BASE,
+        check_embedding_ctx_length=False,
+    )
+
+
+def get_qdrant_client():
+    """创建 Qdrant 客户端"""
+    from qdrant_client import QdrantClient
+    return QdrantClient(path=QDRANT_PATH)
+
+
+def get_redis_client():
+    """创建 Redis 客户端"""
+    import redis
+    return redis.Redis.from_url(REDIS_URL, decode_responses=True)
