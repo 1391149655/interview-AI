@@ -34,3 +34,5 @@ dist/
 build/
 *.egg-info/
 .test-deps/
+.pytest_cache/
+.worktrees/
