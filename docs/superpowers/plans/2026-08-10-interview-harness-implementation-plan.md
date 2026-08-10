@@ -298,19 +298,17 @@ Run: `python -m pytest tests/evaluation -q`
 
 Expected: PASS.
 
-## Task 8: Migrate the API without rewriting the frontend first
+## Task 8: Migrate the existing API without adding a second public version
 
 **Files:**
-- Create: `app/api/app.py`
-- Create: `app/api/routes/interview.py`
-- Create: `app/api/routes/resume.py`
 - Create: `app/api/schemas.py`
+- Create: `app/application/interview_service.py`
 - Modify: `server.py`
 - Create: `tests/api/test_interview_routes.py`
 
 - [ ] **Step 1: Write API contract tests**
 
-Cover resume upload, start interview, submit answer, stream event, get report, and health endpoints. Use dependency overrides for fake graph and fake persistence.
+Cover the existing resume upload, `/api/chat`, `/ws/chat`, and health endpoints. Use dependency overrides for the Harness service and fake persistence.
 
 - [ ] **Step 2: Run tests to verify failure**
 
@@ -320,7 +318,7 @@ Expected: FAIL because the new routes do not exist.
 
 - [ ] **Step 3: Implement routes around application services**
 
-Expose `POST /api/v2/resumes`, `POST /api/v2/interviews`, `POST /api/v2/interviews/{session_id}/answers`, `GET /api/v2/interviews/{session_id}/events`, and `GET /api/v2/interviews/{session_id}/report`. Keep existing v1 routes unchanged until v2 is verified.
+Keep the existing public paths and response fields. Route `/api/chat` and `/ws/chat` through `InterviewService`, adding `report_items` as an additive response field. Do not create parallel v1/v2 business paths.
 
 - [ ] **Step 4: Add expiry cleanup**
 
