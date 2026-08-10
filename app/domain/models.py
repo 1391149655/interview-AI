@@ -63,9 +63,12 @@ class InterviewState(BaseModel):
     experience_items: list[ExperienceItem] = Field(default_factory=list)
     active_experience_id: str | None = None
     candidate_answer: str | None = None
+    current_question: str | None = None
+    asked_questions: list[str] = Field(default_factory=list)
     evaluation: AnswerEvaluation | None = None
     evidence_gaps: list[GapItem] = Field(default_factory=list)
     theory_gaps: list[GapItem] = Field(default_factory=list)
+    report_items: list[dict] = Field(default_factory=list)
     followup_count: int = Field(default=0, ge=0)
     events: list[InterviewEvent] = Field(default_factory=list)
     status: RunStatus = "running"

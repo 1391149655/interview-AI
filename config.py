@@ -34,6 +34,7 @@ QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "interview-knowledge")
 # ========== 端口 ==========
 SERVER_PORT = int(os.getenv("SERVER_PORT", "8000"))
 MCP_PORT = int(os.getenv("MCP_PORT", "8001"))
+RESUME_RETENTION_DAYS = int(os.getenv("RESUME_RETENTION_DAYS", "7"))
 
 # ========== 路径 ==========
 STATIC_DIR = Path(__file__).parent / "static"
