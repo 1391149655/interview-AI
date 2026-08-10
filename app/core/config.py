@@ -11,10 +11,16 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
 
 # ========== LLM 配置 ==========
-LLM_API_KEY = os.getenv("LLM_API_KEY", "")
-LLM_API_BASE = os.getenv("LLM_API_BASE", "https://api.siliconflow.cn/v1")
-LLM_MODEL = os.getenv("LLM_MODEL", "Qwen/Qwen2.5-32B-Instruct")
-LLM_MODEL_FAST = os.getenv("LLM_MODEL_FAST", "Qwen/Qwen2.5-7B-Instruct")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY") or os.getenv("LLM_API_KEY", "")
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL") or os.getenv("LLM_API_BASE", "https://api.openai.com/v1")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL") or os.getenv("LLM_MODEL", "gpt-4o-mini")
+OPENAI_FAST_MODEL = os.getenv("OPENAI_FAST_MODEL") or os.getenv("LLM_MODEL_FAST", OPENAI_MODEL)
+
+# Backward-compatible aliases for the existing server and optional TTS code.
+LLM_API_KEY = OPENAI_API_KEY
+LLM_API_BASE = OPENAI_BASE_URL
+LLM_MODEL = OPENAI_MODEL
+LLM_MODEL_FAST = OPENAI_FAST_MODEL
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
 
 # ========== TTS 配置 ==========

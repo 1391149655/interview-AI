@@ -7,10 +7,10 @@ services:
     ports:
       - "${SERVER_PORT:-8000}:8000"
     environment:
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_API_BASE: ${LLM_API_BASE:-https://api.siliconflow.cn/v1}
-      LLM_MODEL: ${LLM_MODEL:-Qwen/Qwen2.5-32B-Instruct}
-      LLM_MODEL_FAST: ${LLM_MODEL_FAST:-Qwen/Qwen2.5-7B-Instruct}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_FAST_MODEL: ${OPENAI_FAST_MODEL:-gpt-4o-mini}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-m3}
       REDIS_URL: redis://redis:6379/0
       QDRANT_URL: http://qdrant:6333
