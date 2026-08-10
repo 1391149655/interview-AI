@@ -1,0 +1,54 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: interview-ai:local
+    ports:
+      - "${SERVER_PORT:-8000}:8000"
+    environment:
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_API_BASE: ${LLM_API_BASE:-https://api.siliconflow.cn/v1}
+      LLM_MODEL: ${LLM_MODEL:-Qwen/Qwen2.5-32B-Instruct}
+      LLM_MODEL_FAST: ${LLM_MODEL_FAST:-Qwen/Qwen2.5-7B-Instruct}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-m3}
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-interview-knowledge}
+      RESUME_RETENTION_DAYS: ${RESUME_RETENTION_DAYS:-7}
+      SERVER_PORT: 8000
+    depends_on:
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    volumes:
+      - interview_static:/app/static/images
+      - interview_temp:/app/static/temp
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - interview_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.2
+    volumes:
+      - interview_qdrant:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:6333/healthz || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  interview_static:
+  interview_temp:
+  interview_redis:
+  interview_qdrant:

@@ -29,6 +29,23 @@ python server.py
 
 访问 `http://localhost:8000`。
 
+## Docker 本地部署
+
+首次使用时复制环境变量模板并填写 LLM API：
+
+```bash
+copy .env.example .env
+docker compose up --build
+```
+
+应用、Redis 和 Qdrant 会一起启动。浏览器访问 `http://localhost:8000`；停止服务使用：
+
+```bash
+docker compose down
+```
+
+数据默认保存在 Docker volumes 中。若要连同本地数据一起清理，使用 `docker compose down -v`。
+
 MCP 是可选扩展，不参与默认面试流程：
 
 ```bash

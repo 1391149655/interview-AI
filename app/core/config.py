@@ -30,6 +30,7 @@ REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
 # ========== Qdrant ==========
 QDRANT_PATH = os.getenv("QDRANT_PATH", "local_qdrant")
+QDRANT_URL = os.getenv("QDRANT_URL", "")
 QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "interview-knowledge")
 
 # ========== 端口 ==========
@@ -86,6 +87,8 @@ def get_embeddings():
 def get_qdrant_client():
     """创建 Qdrant 客户端"""
     from qdrant_client import QdrantClient
+    if QDRANT_URL:
+        return QdrantClient(url=QDRANT_URL)
     return QdrantClient(path=QDRANT_PATH)
 
 
