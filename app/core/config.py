@@ -7,7 +7,8 @@ from dotenv import load_dotenv
 from pathlib import Path
 
 # 加载 .env
-load_dotenv(Path(__file__).parent / ".env")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(PROJECT_ROOT / ".env")
 
 # ========== LLM 配置 ==========
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
@@ -37,9 +38,9 @@ MCP_PORT = int(os.getenv("MCP_PORT", "8001"))
 RESUME_RETENTION_DAYS = int(os.getenv("RESUME_RETENTION_DAYS", "7"))
 
 # ========== 路径 ==========
-STATIC_DIR = Path(__file__).parent / "static"
+STATIC_DIR = PROJECT_ROOT / "static"
 STATIC_IMAGE_DIR = STATIC_DIR / "images"
-SKILLS_DIR = Path(__file__).parent / "skills"
+SKILLS_DIR = PROJECT_ROOT / "skills"
 
 # 确保目录存在
 STATIC_IMAGE_DIR.mkdir(parents=True, exist_ok=True)

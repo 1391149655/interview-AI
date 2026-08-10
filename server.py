@@ -22,9 +22,9 @@ from pathlib import Path
 from typing import Optional
 from openai import OpenAI
 
-import config
+from app.core import config
 from app.application.interview_service import InterviewService
-from tools import ALL_TOOLS, refresh_retriever
+from app.tools import ALL_TOOLS, refresh_retriever
 from skills.loader import SkillsLoader
 from rag.indexer import index_file, index_url, ensure_collection
 from rag.document_parser import load_file

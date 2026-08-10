@@ -7,7 +7,7 @@ import os
 import yaml
 from pathlib import Path
 from typing import Dict, List, Optional
-import config
+from app.core import config
 
 
 class Skill:

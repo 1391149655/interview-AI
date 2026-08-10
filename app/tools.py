@@ -15,7 +15,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
 from langchain_community.utilities import SerpAPIWrapper
 
-import config
+from app.core import config
 from rag.retriever import HybridRetriever
 
 # 全局检索器（延迟初始化）

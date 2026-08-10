@@ -14,7 +14,7 @@ from rag.document_parser import (
     create_parent_child_chunks,
     simple_chunk_documents,
 )
-import config
+from app.core import config
 
 
 def ensure_collection(client, collection_name: str, vector_size: int = 1024):
