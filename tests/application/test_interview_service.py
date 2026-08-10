@@ -29,3 +29,18 @@ def test_service_rejects_interview_without_resume():
 
     assert result.status == "blocked"
     assert "简历" in result.text
+
+
+def test_service_records_interview_event():
+    from app.application.interview_service import InterviewService
+    from app.observability import Observer
+
+    observer = Observer()
+    service = InterviewService(
+        resume_loader=lambda _: "订单系统项目",
+        observer=observer,
+    )
+
+    service.handle("session-1", "你好")
+
+    assert observer.count("interview.handle") == 1

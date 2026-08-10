@@ -6,6 +6,7 @@ from typing import Callable
 from app.domain.models import ExperienceItem, InterviewState
 from app.evaluation.evaluator import AnswerEvaluator
 from app.evaluation.report_builder import ReportBuilder
+from app.observability import Observer
 from app.runtime.policy import RunPolicy
 
 
@@ -25,14 +26,20 @@ class InterviewService:
         *,
         resume_loader: Callable[[str], str | None],
         policy: RunPolicy | None = None,
+        observer: Observer | None = None,
     ):
         self._resume_loader = resume_loader
         self._policy = policy or RunPolicy()
+        self._observer = observer or Observer()
         self._states: dict[str, InterviewState] = {}
         self._evaluator = AnswerEvaluator()
         self._report_builder = ReportBuilder()
 
     def handle(self, session_id: str, query: str) -> InterviewResponse:
+        self._observer.record(
+            "interview.handle",
+            {"session_id": session_id, "query_length": len(query)},
+        )
         resume = self._resume_loader(session_id)
         if not resume:
             return InterviewResponse(
