@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.pytest_cache
+.test-deps
+.worktrees
+__pycache__
+*.py[cod]
+local_qdrant
+static/temp
+static/images
+docs/superpowers
+tests

@@ -1,0 +1,64 @@
+- id: training.redis-consistency
+  version: "1.0"
+  dimensions: [backend.redis]
+  task_type: oral
+  objective: 在两分钟内解释缓存读写路径和一致性处理。
+  required_points: [cache_pattern, invalidation, failure_recovery]
+  acceptance_criteria: [说明完整读写流程, 讲出一种删除失败处理, 结合项目证据]
+  source_ref: internal-training/backend-v1
+- id: training.rpc-reliability
+  version: "1.0"
+  dimensions: [backend.rpc_reliability, agent.tool_calling]
+  task_type: oral
+  objective: 设计一次可恢复且不会重复副作用的远程调用。
+  required_points: [timeout, retry_policy, idempotency]
+  acceptance_criteria: [区分可重试错误, 给出退避上限, 说明幂等键]
+  source_ref: internal-training/reliability-v1
+- id: training.data-concurrency
+  version: "1.0"
+  dimensions: [backend.database, backend.concurrency]
+  task_type: system_design
+  objective: 说明数据写入和并发控制方案的边界与取舍。
+  required_points: [transaction_boundary, race_condition, recovery]
+  acceptance_criteria: [画出关键路径, 说明冲突处理, 给出可观测指标]
+  source_ref: internal-training/backend-v1
+- id: training.algorithm
+  version: "1.0"
+  dimensions: [algorithm.core]
+  task_type: coding
+  objective: 独立完成一道算法题并清晰证明复杂度。
+  required_points: [decomposition, correctness, complexity]
+  acceptance_criteria: [覆盖边界用例, 解释正确性, 给出复杂度上界]
+  source_ref: internal-training/algorithm-v1
+- id: training.agent-context
+  version: "1.0"
+  dimensions: [agent.context_memory]
+  task_type: system_design
+  objective: 设计带上下文预算和隐私边界的 Agent 记忆策略。
+  required_points: [context_budget, short_term_state, retention]
+  acceptance_criteria: [说明压缩策略, 区分长短期状态, 说明删除边界]
+  source_ref: internal-training/agent-v1
+- id: training.agent-evaluation
+  version: "1.0"
+  dimensions: [agent.evaluation]
+  task_type: project_followup
+  objective: 为 Agent 建立可复现的质量和成本评估方案。
+  required_points: [offline_dataset, online_metrics, token_cost]
+  acceptance_criteria: [定义成功标准, 说明失败分类, 给出成本预算]
+  source_ref: internal-training/agent-v1
+- id: training.testing-strategy
+  version: "1.0"
+  dimensions: [testing.test_strategy]
+  task_type: fundamentals
+  objective: 为一个关键服务设计分层测试与回归策略。
+  required_points: [test_pyramid, boundary_cases, regression]
+  acceptance_criteria: [明确各层边界, 覆盖失败路径, 说明反馈速度]
+  source_ref: internal-training/testing-v1
+- id: training.failure-injection
+  version: "1.0"
+  dimensions: [testing.failure_injection]
+  task_type: project_followup
+  objective: 设计一次依赖故障注入并验证服务恢复。
+  required_points: [fault_model, injection, recovery_assertion]
+  acceptance_criteria: [故障可重复, 恢复有断言, 指标能观测]
+  source_ref: internal-training/testing-v1

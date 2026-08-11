@@ -1,0 +1,19 @@
+- id: testing.test_strategy
+  version: "1.0"
+  dimension: testing.test_strategy
+  title: 测试策略与质量保障
+  requirements: [test_pyramid, boundary_cases, isolation, regression]
+  evidence_requirements: [test_scope, personal_contribution, measurable_result]
+  weak_signals: [only_reports_coverage, tests_only_happy_path]
+  training_type: fundamentals
+  source_ref: internal-rubric/testing-v1
+
+- id: testing.failure_injection
+  version: "1.0"
+  dimension: testing.failure_injection
+  title: 故障注入与恢复验证
+  requirements: [fault_model, controlled_injection, recovery_assertion, observability]
+  evidence_requirements: [fault_scenario, recovery_result, measurable_result]
+  weak_signals: [only_restarts_service, cannot_define_recovery]
+  training_type: project_followup
+  source_ref: internal-rubric/testing-v1

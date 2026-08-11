@@ -1,13 +1,29 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable
+from typing import Callable, Protocol
 
 from app.domain.models import ExperienceItem, InterviewState
 from app.evaluation.evaluator import AnswerEvaluator
 from app.evaluation.report_builder import ReportBuilder
+from app.interview_model import InterviewerDecision
 from app.observability import Observer
 from app.runtime.policy import RunPolicy
+
+
+INTRODUCTION_SUMMARY_MAX_CHARS = 1200
+
+
+class InterviewerModel(Protocol):
+    def decide(
+        self,
+        *,
+        resume_facts: list[str],
+        summary: str,
+        question: str,
+        answer: str,
+        followup_count: int,
+    ) -> InterviewerDecision | None: ...
 
 
 @dataclass
@@ -27,11 +43,14 @@ class InterviewService:
         resume_loader: Callable[[str], str | None],
         policy: RunPolicy | None = None,
         observer: Observer | None = None,
+        interviewer_model: InterviewerModel | None = None,
     ):
         self._resume_loader = resume_loader
         self._policy = policy or RunPolicy()
         self._observer = observer or Observer()
+        self._interviewer_model = interviewer_model
         self._states: dict[str, InterviewState] = {}
+        self._introduction_summaries: dict[str, str] = {}
         self._evaluator = AnswerEvaluator()
         self._report_builder = ReportBuilder()
 
@@ -60,7 +79,10 @@ class InterviewService:
                     source_ref=f"resume:{session_id}",
                 )
             ]
-            state.current_question = "请先按背景、目标和结果，介绍你简历中最重要的项目概述。"
+            state.current_question = (
+                "面试现在开始。请先做一个 1—2 分钟的自我介绍，"
+                "重点说明与你简历最相关的项目、职责和技术方向。"
+            )
             state.asked_questions.append(state.current_question)
             self._states[session_id] = state
             return self._response(state)
@@ -72,14 +94,22 @@ class InterviewService:
             rubric=["说明个人贡献", "说明性能基线", "说明技术机制"],
         )
         state.evaluation = evaluation
-        state.report_items.extend(
-            self._report_builder.build(evaluation.gap_items)
+        state.report_items.extend(self._report_builder.build(evaluation.gap_items))
+
+        decision_response = self._handle_self_introduction(
+            session_id=session_id,
+            state=state,
+            answer=query,
         )
+        if decision_response is not None:
+            return decision_response
 
         has_core_gap = any(item.is_core_gap for item in evaluation.gap_items)
         if has_core_gap and self._policy.can_follow_up(state.followup_count):
             state.followup_count += 1
-            state.current_question = "请补充这个项目中你个人负责的具体实现、数据基线和技术取舍。"
+            state.current_question = (
+                "请补充这个项目中你个人负责的具体实现、数据基线和技术取舍。"
+            )
             state.asked_questions.append(state.current_question)
             return self._response(state)
 
@@ -94,11 +124,72 @@ class InterviewService:
 
     def reset_session(self, session_id: str) -> None:
         self._states.pop(session_id, None)
+        self._introduction_summaries.pop(session_id, None)
+
+    def _handle_self_introduction(
+        self,
+        *,
+        session_id: str,
+        state: InterviewState,
+        answer: str,
+    ) -> InterviewResponse | None:
+        if session_id in self._introduction_summaries:
+            return None
+
+        self._introduction_summaries[session_id] = answer[
+            :INTRODUCTION_SUMMARY_MAX_CHARS
+        ]
+        if self._interviewer_model is None:
+            return None
+
+        summary = self._introduction_summaries[session_id]
+        try:
+            decision = self._interviewer_model.decide(
+                resume_facts=[item.summary for item in state.experience_items],
+                summary=summary,
+                question=state.current_question or "",
+                answer=summary,
+                followup_count=state.followup_count,
+            )
+        except Exception:
+            return None
+        if decision is None:
+            return None
+        if decision.follow_up and not self._policy.can_follow_up(state.followup_count):
+            return None
+
+        state.report_items.extend(self._build_model_report_items(decision))
+        if decision.follow_up:
+            state.followup_count += 1
+        state.current_question = decision.next_question
+        state.asked_questions.append(state.current_question)
+        text = decision.next_question
+        if decision.feedback.strip():
+            text = f"{decision.feedback}\n\n{decision.next_question}"
+        return self._response(state, text=text)
 
     @staticmethod
-    def _response(state: InterviewState) -> InterviewResponse:
+    def _build_model_report_items(decision: InterviewerDecision) -> list[dict]:
+        return [
+            {
+                "gap_type": gap.gap_type,
+                "answer_excerpt": gap.answer_excerpt,
+                "gap_reason": gap.reason,
+                "severity": gap.severity,
+                "hint": gap.hint,
+                "confidence": decision.confidence,
+            }
+            for gap in decision.gaps
+        ]
+
+    @staticmethod
+    def _response(
+        state: InterviewState,
+        *,
+        text: str | None = None,
+    ) -> InterviewResponse:
         return InterviewResponse(
-            text=state.current_question or "请继续回答。",
+            text=text or state.current_question or "请继续回答。",
             status="waiting_user",
             stage=state.stage,
             report_items=state.report_items,

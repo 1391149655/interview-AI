@@ -1,0 +1,49 @@
+- id: backend.redis
+  version: "1.0"
+  dimension: backend.redis
+  title: Redis 与缓存
+  requirements: [cache_pattern, consistency, failure_modes, observability]
+  evidence_requirements: [concrete_scenario, personal_contribution, measurable_result]
+  weak_signals: [only_names_redis, cannot_explain_invalidation]
+  training_type: fundamentals
+  source_ref: internal-rubric/backend-v1
+
+- id: backend.rpc_reliability
+  version: "1.0"
+  dimension: backend.rpc_reliability
+  title: RPC 可靠性
+  requirements: [timeout, retry, idempotency, rate_limit]
+  evidence_requirements: [failure_case, policy_tradeoff, measurable_result]
+  weak_signals: [retries_everything, no_idempotency_strategy]
+  training_type: project_followup
+  source_ref: internal-rubric/backend-v1
+
+- id: backend.database
+  version: "1.0"
+  dimension: backend.database
+  title: 数据库与数据一致性
+  requirements: [schema_design, index_strategy, transaction_boundary, consistency]
+  evidence_requirements: [query_or_schema_example, personal_contribution, measurable_result]
+  weak_signals: [only_names_mysql, cannot_explain_query_tradeoff]
+  training_type: fundamentals
+  source_ref: internal-rubric/backend-v1
+
+- id: backend.concurrency
+  version: "1.0"
+  dimension: backend.concurrency
+  title: 并发与分布式协调
+  requirements: [race_condition, synchronization, resource_control, failure_recovery]
+  evidence_requirements: [concurrency_scenario, chosen_control, measurable_result]
+  weak_signals: [only_says_add_lock, ignores_contention]
+  training_type: system_design
+  source_ref: internal-rubric/backend-v1
+
+- id: algorithm.core
+  version: "1.0"
+  dimension: algorithm.core
+  title: 核心算法与复杂度
+  requirements: [problem_decomposition, correctness, complexity, edge_cases]
+  evidence_requirements: [worked_example, complexity_bound, test_case]
+  weak_signals: [guesses_pattern_without_proof, ignores_complexity]
+  training_type: coding
+  source_ref: internal-rubric/algorithm-v1

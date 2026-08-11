@@ -1,0 +1,29 @@
+- id: agent.tool_calling
+  version: "1.0"
+  dimension: agent.tool_calling
+  title: Agent 工具调用可靠性
+  requirements: [tool_contract, timeout_retry, idempotency, observability]
+  evidence_requirements: [tool_failure_case, fallback_behavior, measurable_result]
+  weak_signals: [only_wraps_function, no_failure_boundary]
+  training_type: project_followup
+  source_ref: internal-rubric/agent-v1
+
+- id: agent.context_memory
+  version: "1.0"
+  dimension: agent.context_memory
+  title: 上下文与记忆管理
+  requirements: [context_budget, short_term_state, long_term_memory, privacy_boundary]
+  evidence_requirements: [state_lifecycle, retention_choice, measurable_result]
+  weak_signals: [equates_memory_with_vector_db, ignores_context_limit]
+  training_type: system_design
+  source_ref: internal-rubric/agent-v1
+
+- id: agent.evaluation
+  version: "1.0"
+  dimension: agent.evaluation
+  title: Agent 评估与成本治理
+  requirements: [offline_dataset, online_metrics, failure_taxonomy, token_cost]
+  evidence_requirements: [evaluation_case, metric_definition, measurable_result]
+  weak_signals: [only_checks_http_200, no_cost_tracking]
+  training_type: project_followup
+  source_ref: internal-rubric/agent-v1

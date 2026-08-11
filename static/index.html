@@ -1,178 +1,45 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="AI 驱动的智能技术面试官，支持简历深挖、知识库检索、代码审查和能力评估">
-    <title>智能面试官 v2.0 | AI Interview Assistant</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="基于个人简历的 AI 面试训练工作台">
+  <title>Resume Drill · 简历驱动面试训练</title>
+  <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <!-- Toast Container -->
-    <div id="toast-container" class="toast-container"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">RD</span><div><strong>Resume Drill</strong><small>简历驱动面试训练</small></div></div>
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-item active" data-panel="chat">面试训练</button>
+        <button class="nav-item" data-panel="resume">我的简历</button>
+        <button class="nav-item" data-panel="knowledge">知识库</button>
+        <button class="nav-item" data-panel="skills">能力模块</button>
+      </nav>
+      <div class="session-card"><span class="status-dot"></span><span id="stage-name">准备开始</span><small>Session <code id="session-display"></code></small></div>
+    </aside>
 
-    <div class="app-container">
-        <!-- ===== Sidebar ===== -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="logo">
-                    <div class="logo-icon">🎯</div>
-                    <div class="logo-text">
-                        <h1>智能面试官</h1>
-                        <span>v2.0 · AI Interviewer</span>
-                    </div>
-                </div>
-            </div>
+    <main class="main">
+      <section id="panel-chat" class="panel active">
+        <header class="page-header"><div><p class="eyebrow">INTERVIEW HARNESS</p><h1>把简历里的经历练成能讲清楚的答案</h1><p class="muted">面试官只依据你的简历追问；每次回答都会沉淀为可执行的改进反馈。</p></div><span class="pill">Resume-grounded</span></header>
+        <div class="workspace-grid">
+          <div class="chat-card card">
+            <div id="chat-messages" class="chat-messages"><div class="message assistant"><div class="avatar">AI</div><div><div class="message-content">你好，我会围绕你的简历进行面试。请先上传简历，然后点击发送开始。</div></div></div></div>
+            <form id="chat-form" class="composer"><textarea id="chat-input" rows="1" placeholder="输入你的回答，Enter 发送，Shift+Enter 换行"></textarea><button id="btn-send" class="primary" type="submit">发送</button></form>
+          </div>
+          <aside class="report-card card"><div class="card-heading"><div><p class="eyebrow">LIVE REPORT</p><h2>面试反馈</h2></div><span id="report-count" class="count">0</span></div><div id="report-list" class="report-list"><p class="muted">回答后，这里会显示证据缺口和下一步改进建议。</p></div></aside>
+        </div>
+      </section>
 
-            <nav class="sidebar-nav">
-                <div class="nav-item active" data-panel="chat">
-                    <span class="icon">💬</span>
-                    <span>面试对话</span>
-                </div>
-                <div class="nav-item" data-panel="resume">
-                    <span class="icon">📄</span>
-                    <span>简历上传</span>
-                </div>
-                <div class="nav-item" data-panel="knowledge">
-                    <span class="icon">📚</span>
-                    <span>知识库</span>
-                </div>
-                <div class="nav-item" data-panel="skills">
-                    <span class="icon">⚡</span>
-                    <span>技能模块</span>
-                </div>
-            </nav>
+      <section id="panel-resume" class="panel"><header class="page-header"><div><p class="eyebrow">PROFILE</p><h1>让面试官先读懂你的经历</h1><p class="muted">上传后，系统只基于简历内容追问，不凭空编造经历。</p></div></header><div class="card narrow"><h2>上传简历</h2><label id="resume-upload-zone" class="dropzone"><strong>拖拽文件到这里，或点击选择</strong><span>支持 PDF、DOCX、DOC、TXT，最大 10MB</span><input id="resume-file-input" type="file" accept=".pdf,.docx,.doc,.txt"></label><div id="resume-status" class="result"></div></div></section>
 
-            <div class="sidebar-status">
-                <div class="stage-badge">
-                    <span class="stage-dot"></span>
-                    <span id="stage-name">施压开场</span>
-                </div>
-                <div style="margin-top: 8px; font-size: 11px; color: var(--text-muted);">
-                    Session: <span id="session-display" style="font-family: monospace;"></span>
-                </div>
-            </div>
-        </aside>
+      <section id="panel-knowledge" class="panel"><header class="page-header"><div><p class="eyebrow">RETRIEVAL</p><h1>面试知识库</h1><p class="muted">用于补充技术参考资料，不替代简历事实来源。</p></div></header><div class="two-column"><div class="card"><h2>导入资料</h2><div class="input-row"><input id="url-input" placeholder="输入文档 URL"><button id="btn-add-url" class="primary">导入 URL</button></div><label class="file-button">上传文件<input id="knowledge-file-input" type="file" accept=".pdf,.docx,.doc,.txt,.md"></label></div><div class="card"><h2>已导入内容</h2><div id="knowledge-list" class="stack"><p class="muted">切换到本页后加载。</p></div></div></div></section>
 
-        <!-- ===== Main Content ===== -->
-        <main class="main-content">
-            <!-- === Chat Panel === -->
-            <div id="panel-chat" class="panel active">
-                <div class="chat-header">
-                    <div class="chat-header-left">
-                        <div>
-                            <h2>技术面试进行中</h2>
-                            <div class="subtitle">代号"黑脸" · 严厉模式 · BM25+向量混合检索</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="chat-messages" class="chat-messages">
-                    <!-- Welcome message -->
-                    <div class="message assistant">
-                        <div class="message-avatar">🎯</div>
-                        <div>
-                            <div class="message-content">面试官已就位。请先在左侧"简历上传"标签页上传你的简历，然后回到这里开始面试。
-
-<strong>提示</strong>：你可以说"开始面试"来启动流程。</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="chat-input-area">
-                    <div class="chat-input-wrapper">
-                        <textarea id="chat-input" class="chat-input" placeholder="输入你的回答... (Enter 发送, Shift+Enter 换行)" rows="1"></textarea>
-                        <button id="btn-send" class="btn-send" title="发送">➤</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- === Resume Panel === -->
-            <div id="panel-resume" class="panel">
-                <div class="panel-content">
-                    <div class="panel-header">
-                        <h2>📄 简历上传</h2>
-                        <p>上传你的简历，面试官将基于简历内容进行针对性提问。支持 PDF、Word、TXT 格式。</p>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-title">📁 上传简历文件</div>
-                        <div id="resume-upload-zone" class="upload-zone">
-                            <div class="icon">📤</div>
-                            <h3>拖拽文件到此处或点击上传</h3>
-                            <p>支持 .pdf, .docx, .doc, .txt 格式，最大 10MB</p>
-                            <input type="file" accept=".pdf,.docx,.doc,.txt">
-                        </div>
-                        <div id="resume-status" style="margin-top: 16px;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- === Knowledge Panel === -->
-            <div id="panel-knowledge" class="panel">
-                <div class="panel-content">
-                    <div class="panel-header">
-                        <h2>📚 知识库管理</h2>
-                        <p>管理面试题库和技术文档。支持父子文档索引和 BM25+向量混合检索。</p>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-title">🌐 从 URL 导入</div>
-                        <div class="input-group">
-                            <input type="text" id="url-input" placeholder="输入网页 URL，例如 https://docs.python.org/...">
-                            <button class="btn btn-primary" id="btn-add-url">导入</button>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-title">📁 上传文档</div>
-                        <div class="upload-zone" style="padding: 32px;">
-                            <div class="icon">📄</div>
-                            <h3>上传知识文档</h3>
-                            <p>支持 PDF, Word, TXT, Markdown</p>
-                            <input type="file" id="knowledge-file-input" accept=".pdf,.docx,.doc,.txt,.md">
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-title">📋 已有知识条目</div>
-                        <div id="knowledge-list" class="knowledge-list">
-                            <div class="empty-state">
-                                <div class="icon">📚</div>
-                                <h3>知识库为空</h3>
-                                <p>上传文档或导入 URL 来充实面试知识库</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- === Skills Panel === -->
-            <div id="panel-skills" class="panel">
-                <div class="panel-content">
-                    <div class="panel-header">
-                        <h2>⚡ 技能模块</h2>
-                        <p>管理面试官的专业技能模块。每个技能会注入到面试官的 System Prompt 中增强其专业能力。</p>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-title">➕ 添加新技能</div>
-                        <div class="input-group">
-                            <input type="text" id="skill-name-input" placeholder="技能名称">
-                            <input type="text" id="skill-desc-input" placeholder="技能描述">
-                            <button class="btn btn-primary" id="btn-add-skill">添加</button>
-                        </div>
-                    </div>
-
-                    <div id="skills-grid" class="skills-grid">
-                        <!-- 技能卡片将通过 JS 动态渲染 -->
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <script src="/static/js/app.js"></script>
+      <section id="panel-skills" class="panel"><header class="page-header"><div><p class="eyebrow">CAPABILITIES</p><h1>面试能力模块</h1><p class="muted">管理面试官使用的评估维度和追问能力。</p></div></header><div class="card"><h2>添加模块</h2><div class="input-row"><input id="skill-name-input" placeholder="模块名称"><input id="skill-desc-input" placeholder="模块描述"><button id="btn-add-skill" class="primary">添加</button></div></div><div id="skills-grid" class="skills-grid"></div></section>
+    </main>
+  </div>
+  <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

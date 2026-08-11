@@ -11,7 +11,7 @@ from starlette.applications import Starlette
 from starlette.routing import Route, Mount
 from starlette.responses import JSONResponse
 
-import config
+from app.core import config
 from rag.retriever import HybridRetriever
 from rag.indexer import index_url, index_file
 
@@ -122,7 +122,7 @@ async def call_tool(name: str, arguments: dict):
             return [TextContent(type="text", text=f"【本地知识库 | 混合检索】\n\n{content}")]
         else:
             # 联网生成
-            from tools import _search_and_generate_logic
+            from app.tools import _search_and_generate_logic
             result = _search_and_generate_logic(topic)
             return [TextContent(type="text", text=result)]
 

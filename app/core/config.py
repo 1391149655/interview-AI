@@ -7,13 +7,28 @@ from dotenv import load_dotenv
 from pathlib import Path
 
 # 加载 .env
-load_dotenv(Path(__file__).parent / ".env")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(PROJECT_ROOT / ".env")
 
 # ========== LLM 配置 ==========
-LLM_API_KEY = os.getenv("LLM_API_KEY", "")
-LLM_API_BASE = os.getenv("LLM_API_BASE", "https://api.siliconflow.cn/v1")
-LLM_MODEL = os.getenv("LLM_MODEL", "Qwen/Qwen2.5-32B-Instruct")
-LLM_MODEL_FAST = os.getenv("LLM_MODEL_FAST", "Qwen/Qwen2.5-7B-Instruct")
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+if DEEPSEEK_API_KEY:
+    OPENAI_API_KEY = DEEPSEEK_API_KEY
+    OPENAI_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
+    OPENAI_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+else:
+    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY") or os.getenv("LLM_API_KEY", "")
+    OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL") or os.getenv(
+        "LLM_API_BASE", "https://api.openai.com/v1"
+    )
+    OPENAI_MODEL = os.getenv("OPENAI_MODEL") or os.getenv("LLM_MODEL", "gpt-4o-mini")
+OPENAI_FAST_MODEL = os.getenv("OPENAI_FAST_MODEL") or os.getenv("LLM_MODEL_FAST", OPENAI_MODEL)
+
+# Backward-compatible aliases for the existing server and optional TTS code.
+LLM_API_KEY = OPENAI_API_KEY
+LLM_API_BASE = OPENAI_BASE_URL
+LLM_MODEL = OPENAI_MODEL
+LLM_MODEL_FAST = OPENAI_FAST_MODEL
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
 
 # ========== TTS 配置 ==========
@@ -29,6 +44,7 @@ REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
 # ========== Qdrant ==========
 QDRANT_PATH = os.getenv("QDRANT_PATH", "local_qdrant")
+QDRANT_URL = os.getenv("QDRANT_URL", "")
 QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "interview-knowledge")
 
 # ========== 端口 ==========
@@ -37,9 +53,9 @@ MCP_PORT = int(os.getenv("MCP_PORT", "8001"))
 RESUME_RETENTION_DAYS = int(os.getenv("RESUME_RETENTION_DAYS", "7"))
 
 # ========== 路径 ==========
-STATIC_DIR = Path(__file__).parent / "static"
+STATIC_DIR = PROJECT_ROOT / "static"
 STATIC_IMAGE_DIR = STATIC_DIR / "images"
-SKILLS_DIR = Path(__file__).parent / "skills"
+SKILLS_DIR = PROJECT_ROOT / "skills"
 
 # 确保目录存在
 STATIC_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
@@ -85,6 +101,8 @@ def get_embeddings():
 def get_qdrant_client():
     """创建 Qdrant 客户端"""
     from qdrant_client import QdrantClient
+    if QDRANT_URL:
+        return QdrantClient(url=QDRANT_URL)
     return QdrantClient(path=QDRANT_PATH)
 
 
