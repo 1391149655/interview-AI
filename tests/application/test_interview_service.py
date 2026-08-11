@@ -87,6 +87,81 @@ def test_self_introduction_summary_is_bounded_before_model_context():
     assert model.answer == introduction[:1200]
 
 
+def test_model_gap_is_merged_with_rule_report_items():
+    from app.application.interview_service import InterviewService
+    from app.interview_model import DecisionGap, InterviewerDecision
+
+    class GapDecisionModel:
+        def decide(self, **_kwargs):
+            return InterviewerDecision(
+                feedback="",
+                next_question="请给出性能优化前后的 P99 和 QPS 基线。",
+                topic="project",
+                follow_up=True,
+                gaps=[
+                    DecisionGap(
+                        gap_type="missing_metric",
+                        answer_excerpt="我优化了性能",
+                        reason="没有提供量化基线",
+                        severity="medium",
+                        hint="补充 P99 和 QPS。",
+                    )
+                ],
+                confidence=0.8,
+            )
+
+    service = InterviewService(
+        resume_loader=lambda _: "订单系统项目，使用 Redis 做缓存优化",
+        interviewer_model=GapDecisionModel(),
+    )
+    service.handle("session-1", "开始面试")
+
+    response = service.handle("session-1", "我优化了性能")
+
+    model_item = next(
+        item for item in response.report_items if item["gap_type"] == "missing_metric"
+    )
+    assert model_item == {
+        "gap_type": "missing_metric",
+        "answer_excerpt": "我优化了性能",
+        "gap_reason": "没有提供量化基线",
+        "severity": "medium",
+        "hint": "补充 P99 和 QPS。",
+        "confidence": 0.8,
+    }
+    assert any(item["gap_type"] == "merged" for item in response.report_items)
+
+
+def test_model_followup_over_policy_falls_back_to_rule_question_and_report():
+    from app.application.interview_service import InterviewService
+    from app.interview_model import InterviewerDecision
+    from app.runtime.policy import RunPolicy
+
+    class OverBudgetModel:
+        def decide(self, **_kwargs):
+            return InterviewerDecision(
+                feedback="模型反馈",
+                next_question="这道问题不应在预算耗尽后出现。",
+                topic="project",
+                follow_up=True,
+                gaps=[],
+                confidence=0.9,
+            )
+
+    service = InterviewService(
+        resume_loader=lambda _: "订单系统项目，使用 Redis 做缓存优化",
+        interviewer_model=OverBudgetModel(),
+        policy=RunPolicy(max_followups_per_gap=0),
+    )
+    service.handle("session-1", "开始面试")
+
+    response = service.handle("session-1", "我优化了性能")
+
+    assert response.status == "waiting_user"
+    assert "这道问题不应在预算耗尽后出现" not in response.text
+    assert any(item["gap_type"] == "merged" for item in response.report_items)
+
+
 def test_none_model_decision_falls_back_to_a_rule_question():
     from app.application.interview_service import InterviewService
 

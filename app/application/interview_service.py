@@ -155,13 +155,32 @@ class InterviewService:
             return None
         if decision is None:
             return None
+        if decision.follow_up and not self._policy.can_follow_up(state.followup_count):
+            return None
 
+        state.report_items.extend(self._build_model_report_items(decision))
+        if decision.follow_up:
+            state.followup_count += 1
         state.current_question = decision.next_question
         state.asked_questions.append(state.current_question)
         text = decision.next_question
         if decision.feedback.strip():
             text = f"{decision.feedback}\n\n{decision.next_question}"
         return self._response(state, text=text)
+
+    @staticmethod
+    def _build_model_report_items(decision: InterviewerDecision) -> list[dict]:
+        return [
+            {
+                "gap_type": gap.gap_type,
+                "answer_excerpt": gap.answer_excerpt,
+                "gap_reason": gap.reason,
+                "severity": gap.severity,
+                "hint": gap.hint,
+                "confidence": decision.confidence,
+            }
+            for gap in decision.gaps
+        ]
 
     @staticmethod
     def _response(
