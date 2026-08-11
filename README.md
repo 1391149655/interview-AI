@@ -57,3 +57,32 @@ python -m integrations.mcp_server
 ```bash
 pytest -q
 ```
+
+## GPT 面试官本地验收
+
+1. 复制环境变量模板，并在 `.env` 中填写自己的 OpenAI API Key：
+
+   ```bash
+   copy .env.example .env
+   ```
+
+   至少配置 `OPENAI_API_KEY`；可按需调整 `OPENAI_BASE_URL`、`OPENAI_MODEL` 和
+   `OPENAI_TIMEOUT_SECONDS`（Compose 默认值为 20 秒）。不要把 `.env` 提交到 Git。
+
+2. 启动本地服务：
+
+   ```bash
+   docker compose up --build -d
+   curl http://localhost:8000/api/health
+   ```
+
+   健康检查返回 `status=online` 后，打开 `http://localhost:8000`。
+
+3. 上传一份简历，发送“开始面试”。面试官应先邀请你进行自我介绍。
+
+4. 发送包含项目、技术栈或职责的自我介绍。下一题应结合该介绍和已上传简历进行追问；
+   若模型不可用或输出不符合约束，系统会继续使用规则追问，保证面试链路不被中断。
+
+`OPENAI_API_KEY` 仅通过运行时环境变量传入容器：不会写入镜像、示例文件或日志。当前
+Compose 会同时启动 Qdrant；若本机镜像拉取受限，可先启动并验证 `app + redis` 核心链路，
+知识库相关功能在 Qdrant 未就绪时不可用，但简历上传、开场自我介绍和规则降级链路仍可验收。
