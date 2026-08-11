@@ -85,6 +85,27 @@ def test_mapping_records_are_versioned_and_cover_seed_dimensions(record_type: st
     assert EXPECTED_DIMENSIONS <= covered
 
 
+def test_every_source_ref_resolves_in_sources_manifest():
+    manifest = yaml.safe_load((KNOWLEDGE_ROOT / "sources.yaml").read_text(encoding="utf-8"))
+    source_refs = {source["source_ref"] for source in manifest["sources"]}
+    used_refs = set()
+    for path in KNOWLEDGE_ROOT.rglob("*"):
+        if not path.is_file() or path.name == "sources.yaml":
+            continue
+        content = path.read_text(encoding="utf-8")
+        if path.suffix in {".yaml", ".yml"}:
+            payload = yaml.safe_load(content)
+            records = payload if isinstance(payload, list) else [payload]
+            used_refs.update(record["source_ref"] for record in records if isinstance(record, dict) and "source_ref" in record)
+        else:
+            used_refs.update(
+                line.split(":", 1)[1].strip()
+                for line in content.splitlines()
+                if line.startswith("source_ref:")
+            )
+    assert used_refs <= source_refs
+
+
 def test_knowledge_files_do_not_embed_unverifiable_copied_answers():
     for path in KNOWLEDGE_ROOT.rglob("*"):
         if path.is_file():

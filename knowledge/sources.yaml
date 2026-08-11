@@ -1,0 +1,86 @@
+sources:
+  - source_ref: internal-concept/agent-v1
+    path: knowledge/concepts/agent/tool-calling-reliability.md
+    version: "1.0"
+    title: Agent 工具调用可靠性概念卡
+    provenance: repository-authored knowledge seed
+  - source_ref: internal-concept/backend-v1
+    path: knowledge/concepts/backend/redis-consistency.md
+    version: "1.0"
+    title: 后端缓存一致性概念卡
+    provenance: repository-authored knowledge seed
+  - source_ref: internal-concept/testing-v1
+    path: knowledge/concepts/testing/test-pyramid.md
+    version: "1.0"
+    title: 测试金字塔概念卡
+    provenance: repository-authored knowledge seed
+  - source_ref: internal-followup/agent-v1
+    path: knowledge/followups/core.yaml
+    version: "1.0"
+    title: Agent 能力追问映射
+    provenance: repository-authored interview follow-up mapping
+  - source_ref: internal-followup/algorithm-v1
+    path: knowledge/followups/core.yaml
+    version: "1.0"
+    title: 算法能力追问映射
+    provenance: repository-authored interview follow-up mapping
+  - source_ref: internal-followup/backend-v1
+    path: knowledge/followups/core.yaml
+    version: "1.0"
+    title: 后端能力追问映射
+    provenance: repository-authored interview follow-up mapping
+  - source_ref: internal-followup/reliability-v1
+    path: knowledge/followups/core.yaml
+    version: "1.0"
+    title: 可靠性能力追问映射
+    provenance: repository-authored interview follow-up mapping
+  - source_ref: internal-followup/testing-v1
+    path: knowledge/followups/core.yaml
+    version: "1.0"
+    title: 测试能力追问映射
+    provenance: repository-authored interview follow-up mapping
+  - source_ref: internal-rubric/agent-v1
+    path: knowledge/rubrics/agent-engineering.yaml
+    version: "1.0"
+    title: Agent 工程能力评价标准
+    provenance: repository-authored competency rubric
+  - source_ref: internal-rubric/algorithm-v1
+    path: knowledge/rubrics/backend.yaml
+    version: "1.0"
+    title: 算法能力评价标准
+    provenance: repository-authored competency rubric
+  - source_ref: internal-rubric/backend-v1
+    path: knowledge/rubrics/backend.yaml
+    version: "1.0"
+    title: 后端能力评价标准
+    provenance: repository-authored competency rubric
+  - source_ref: internal-rubric/testing-v1
+    path: knowledge/rubrics/testing.yaml
+    version: "1.0"
+    title: 测试能力评价标准
+    provenance: repository-authored competency rubric
+  - source_ref: internal-training/agent-v1
+    path: knowledge/training/core.yaml
+    version: "1.0"
+    title: Agent 能力训练任务
+    provenance: repository-authored training task mapping
+  - source_ref: internal-training/algorithm-v1
+    path: knowledge/training/core.yaml
+    version: "1.0"
+    title: 算法能力训练任务
+    provenance: repository-authored training task mapping
+  - source_ref: internal-training/backend-v1
+    path: knowledge/training/core.yaml
+    version: "1.0"
+    title: 后端能力训练任务
+    provenance: repository-authored training task mapping
+  - source_ref: internal-training/reliability-v1
+    path: knowledge/training/core.yaml
+    version: "1.0"
+    title: 可靠性能力训练任务
+    provenance: repository-authored training task mapping
+  - source_ref: internal-training/testing-v1
+    path: knowledge/training/core.yaml
+    version: "1.0"
+    title: 测试能力训练任务
+    provenance: repository-authored training task mapping
