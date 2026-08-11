@@ -48,6 +48,69 @@ def test_self_introduction_uses_injected_model_for_feedback_and_next_question():
     assert model.calls[0]["answer"] == "我负责订单系统，优化了 Redis 缓存和接口性能。"
 
 
+def test_self_introduction_summary_is_bounded_before_model_context():
+    from app.application.interview_service import InterviewService
+    from app.interview_model import InterviewerDecision
+
+    class FakeInterviewModel:
+        def __init__(self):
+            self.summary = ""
+
+        def decide(self, **kwargs):
+            self.summary = kwargs["summary"]
+            return InterviewerDecision(
+                feedback="",
+                next_question="请说明项目的核心挑战。",
+                topic="project",
+                follow_up=False,
+                gaps=[],
+                confidence=0.9,
+            )
+
+    model = FakeInterviewModel()
+    service = InterviewService(
+        resume_loader=lambda _: "订单系统项目",
+        interviewer_model=model,
+    )
+    service.handle("session-1", "开始面试")
+
+    introduction = "我负责订单系统。" * 500
+    service.handle("session-1", introduction)
+
+    assert model.summary == introduction[:1200]
+
+
+def test_none_model_decision_falls_back_to_a_rule_question():
+    from app.application.interview_service import InterviewService
+
+    class NoneDecisionModel:
+        def decide(self, **_kwargs):
+            return None
+
+    service = InterviewService(
+        resume_loader=lambda _: "订单系统项目，使用 Redis 做缓存优化",
+        interviewer_model=NoneDecisionModel(),
+    )
+    service.handle("session-1", "开始面试")
+
+    response = service.handle("session-1", "我负责订单系统的接口优化。")
+
+    assert response.status == "waiting_user"
+    assert response.text
+
+
+def test_reset_session_starts_with_self_introduction_again():
+    from app.application.interview_service import InterviewService
+
+    service = InterviewService(resume_loader=lambda _: "订单系统项目")
+    service.handle("session-1", "开始面试")
+    service.reset_session("session-1")
+
+    response = service.handle("session-1", "重新开始")
+
+    assert "自我介绍" in response.text
+
+
 def test_service_records_gap_and_returns_followup():
     from app.application.interview_service import InterviewService
 

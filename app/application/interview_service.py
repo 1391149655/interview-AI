@@ -11,6 +11,9 @@ from app.observability import Observer
 from app.runtime.policy import RunPolicy
 
 
+INTRODUCTION_SUMMARY_MAX_CHARS = 1200
+
+
 @dataclass
 class InterviewResponse:
     text: str
@@ -121,13 +124,15 @@ class InterviewService:
         if session_id in self._introduction_summaries:
             return None
 
-        self._introduction_summaries[session_id] = answer
+        self._introduction_summaries[session_id] = answer[
+            :INTRODUCTION_SUMMARY_MAX_CHARS
+        ]
         if self._interviewer_model is None:
             return None
 
         decision = self._interviewer_model.decide(
             resume_facts=[item.summary for item in state.experience_items],
-            summary=answer,
+            summary=self._introduction_summaries[session_id],
             question=state.current_question or "",
             answer=answer,
             followup_count=state.followup_count,
