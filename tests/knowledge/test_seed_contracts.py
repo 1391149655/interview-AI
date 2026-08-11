@@ -85,9 +85,26 @@ def test_mapping_records_are_versioned_and_cover_seed_dimensions(record_type: st
     assert EXPECTED_DIMENSIONS <= covered
 
 
-def test_every_source_ref_resolves_in_sources_manifest():
+def test_every_source_ref_resolves_to_repository_local_provenance():
     manifest = yaml.safe_load((KNOWLEDGE_ROOT / "sources.yaml").read_text(encoding="utf-8"))
-    source_refs = {source["source_ref"] for source in manifest["sources"]}
+    records = manifest["sources"]
+    assert all(isinstance(record, dict) for record in records)
+    assert len({record["source_ref"] for record in records}) == len(records)
+    assert len({record["path"] for record in records}) == len(records)
+
+    repository_root = KNOWLEDGE_ROOT.parent.resolve()
+    for record in records:
+        for field in ("source_ref", "path", "version", "title", "provenance"):
+            assert isinstance(record[field], str) and record[field]
+
+        resolved_path = (repository_root / record["path"]).resolve()
+        try:
+            resolved_path.relative_to(repository_root)
+        except ValueError as exc:
+            raise AssertionError(f"source path escapes repository: {record['path']}") from exc
+        assert resolved_path.is_file(), f"missing source path: {record['path']}"
+
+    source_refs = {source["source_ref"] for source in records}
     used_refs = set()
     for path in KNOWLEDGE_ROOT.rglob("*"):
         if not path.is_file() or path.name == "sources.yaml":

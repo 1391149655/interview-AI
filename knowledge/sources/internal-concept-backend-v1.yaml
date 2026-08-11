@@ -1,0 +1,4 @@
+title: Backend cache consistency concept
+provenance: repository-authored source note
+scope: Cache consistency, invalidation, and failure handling.
+source_ref: internal-concept/backend-v1

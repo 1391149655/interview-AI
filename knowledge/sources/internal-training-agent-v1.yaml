@@ -1,0 +1,4 @@
+source_ref: internal-training/agent-v1
+version: "1.0"
+title: Agent training task mapping
+provenance: repository-authored training task mapping

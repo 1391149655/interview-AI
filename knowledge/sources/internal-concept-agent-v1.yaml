@@ -1,0 +1,4 @@
+title: Agent tool-calling reliability concept
+provenance: repository-authored source note
+scope: Tool invocation failures, timeouts, retries, and idempotency.
+source_ref: internal-concept/agent-v1
