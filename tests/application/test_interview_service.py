@@ -47,6 +47,10 @@ def test_self_introduction_uses_injected_model_for_feedback_and_next_question():
     assert "缓存一致性如何处理" in response.text
     assert model.calls[0]["answer"] == "我负责订单系统，优化了 Redis 缓存和接口性能。"
 
+    service.handle("session-1", "后续我会补充缓存失效策略。")
+
+    assert len(model.calls) == 1
+
 
 def test_self_introduction_summary_is_bounded_before_model_context():
     from app.application.interview_service import InterviewService
@@ -55,9 +59,11 @@ def test_self_introduction_summary_is_bounded_before_model_context():
     class FakeInterviewModel:
         def __init__(self):
             self.summary = ""
+            self.answer = ""
 
         def decide(self, **kwargs):
             self.summary = kwargs["summary"]
+            self.answer = kwargs["answer"]
             return InterviewerDecision(
                 feedback="",
                 next_question="请说明项目的核心挑战。",
@@ -78,6 +84,7 @@ def test_self_introduction_summary_is_bounded_before_model_context():
     service.handle("session-1", introduction)
 
     assert model.summary == introduction[:1200]
+    assert model.answer == introduction[:1200]
 
 
 def test_none_model_decision_falls_back_to_a_rule_question():
@@ -90,6 +97,25 @@ def test_none_model_decision_falls_back_to_a_rule_question():
     service = InterviewService(
         resume_loader=lambda _: "订单系统项目，使用 Redis 做缓存优化",
         interviewer_model=NoneDecisionModel(),
+    )
+    service.handle("session-1", "开始面试")
+
+    response = service.handle("session-1", "我负责订单系统的接口优化。")
+
+    assert response.status == "waiting_user"
+    assert response.text
+
+
+def test_model_exception_falls_back_to_a_rule_question():
+    from app.application.interview_service import InterviewService
+
+    class RaisingModel:
+        def decide(self, **_kwargs):
+            raise RuntimeError("model unavailable")
+
+    service = InterviewService(
+        resume_loader=lambda _: "订单系统项目，使用 Redis 做缓存优化",
+        interviewer_model=RaisingModel(),
     )
     service.handle("session-1", "开始面试")
 

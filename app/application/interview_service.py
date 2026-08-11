@@ -1,17 +1,29 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable
+from typing import Callable, Protocol
 
 from app.domain.models import ExperienceItem, InterviewState
 from app.evaluation.evaluator import AnswerEvaluator
 from app.evaluation.report_builder import ReportBuilder
-from app.interview_model import OpenAIInterviewModel
+from app.interview_model import InterviewerDecision
 from app.observability import Observer
 from app.runtime.policy import RunPolicy
 
 
 INTRODUCTION_SUMMARY_MAX_CHARS = 1200
+
+
+class InterviewerModel(Protocol):
+    def decide(
+        self,
+        *,
+        resume_facts: list[str],
+        summary: str,
+        question: str,
+        answer: str,
+        followup_count: int,
+    ) -> InterviewerDecision | None: ...
 
 
 @dataclass
@@ -31,7 +43,7 @@ class InterviewService:
         resume_loader: Callable[[str], str | None],
         policy: RunPolicy | None = None,
         observer: Observer | None = None,
-        interviewer_model: OpenAIInterviewModel | None = None,
+        interviewer_model: InterviewerModel | None = None,
     ):
         self._resume_loader = resume_loader
         self._policy = policy or RunPolicy()
@@ -130,13 +142,17 @@ class InterviewService:
         if self._interviewer_model is None:
             return None
 
-        decision = self._interviewer_model.decide(
-            resume_facts=[item.summary for item in state.experience_items],
-            summary=self._introduction_summaries[session_id],
-            question=state.current_question or "",
-            answer=answer,
-            followup_count=state.followup_count,
-        )
+        summary = self._introduction_summaries[session_id]
+        try:
+            decision = self._interviewer_model.decide(
+                resume_facts=[item.summary for item in state.experience_items],
+                summary=summary,
+                question=state.current_question or "",
+                answer=summary,
+                followup_count=state.followup_count,
+            )
+        except Exception:
+            return None
         if decision is None:
             return None
 
