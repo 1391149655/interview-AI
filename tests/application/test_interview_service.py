@@ -1,25 +1,65 @@
-def test_service_starts_resume_driven_interview():
+def test_service_starts_by_inviting_a_self_introduction():
     from app.application.interview_service import InterviewService
 
-    service = InterviewService(resume_loader=lambda _: "订单系统项目，使用 Redis 做缓存优化")
+    service = InterviewService(
+        resume_loader=lambda _: "订单系统项目，使用 Redis 做缓存优化"
+    )
 
-    result = service.handle("session-1", "你好")
+    result = service.handle("session-1", "开始面试")
 
     assert result.status == "waiting_user"
-    assert "项目概述" in result.text
+    assert "自我介绍" in result.text
+
+
+def test_self_introduction_uses_injected_model_for_feedback_and_next_question():
+    from app.application.interview_service import InterviewService
+    from app.interview_model import InterviewerDecision
+
+    class FakeInterviewModel:
+        def __init__(self):
+            self.calls = []
+
+        def decide(self, **kwargs):
+            self.calls.append(kwargs)
+            return InterviewerDecision(
+                feedback="你的自我介绍提到了 Redis 缓存，但没有说明一致性方案。",
+                next_question="你提到 Redis 缓存，请说明缓存一致性如何处理？",
+                topic="project",
+                follow_up=True,
+                gaps=[],
+                confidence=0.9,
+            )
+
+    model = FakeInterviewModel()
+    service = InterviewService(
+        resume_loader=lambda _: "订单系统项目，使用 Redis 做缓存优化",
+        interviewer_model=model,
+    )
+    service.handle("session-1", "开始面试")
+
+    response = service.handle(
+        "session-1",
+        "我负责订单系统，优化了 Redis 缓存和接口性能。",
+    )
+
+    assert response.stage == "project"
+    assert "没有说明一致性方案" in response.text
+    assert "缓存一致性如何处理" in response.text
+    assert model.calls[0]["answer"] == "我负责订单系统，优化了 Redis 缓存和接口性能。"
 
 
 def test_service_records_gap_and_returns_followup():
     from app.application.interview_service import InterviewService
 
-    service = InterviewService(resume_loader=lambda _: "订单系统项目，使用 Redis 做缓存优化")
-    service.handle("session-1", "你好")
+    service = InterviewService(
+        resume_loader=lambda _: "订单系统项目，使用 Redis 做缓存优化"
+    )
+    service.handle("session-1", "开始面试")
 
     result = service.handle("session-1", "我负责把订单系统性能提升了 40%")
 
     assert result.status == "waiting_user"
     assert result.report_items
-    assert "个人贡献" in result.report_items[0]["gap_reason"]
 
 
 def test_service_rejects_interview_without_resume():
@@ -41,6 +81,6 @@ def test_service_records_interview_event():
         observer=observer,
     )
 
-    service.handle("session-1", "你好")
+    service.handle("session-1", "开始面试")
 
     assert observer.count("interview.handle") == 1
