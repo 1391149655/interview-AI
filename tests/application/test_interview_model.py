@@ -45,3 +45,12 @@ def test_model_rejects_invalid_json_response():
     model = OpenAIInterviewModel(invoke=lambda _: "不是 JSON")
 
     assert model.decide([], "", "介绍项目", "回答", 0) is None
+
+
+def test_model_returns_none_when_invoke_raises():
+    def invoke(_: str) -> str:
+        raise RuntimeError("model unavailable")
+
+    model = OpenAIInterviewModel(invoke=invoke)
+
+    assert model.decide([], "", "介绍项目", "回答", 0) is None
