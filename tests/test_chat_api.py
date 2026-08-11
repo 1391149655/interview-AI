@@ -18,6 +18,13 @@ def _module(name: str, **attributes: object) -> ModuleType:
 def server_module(monkeypatch):
     """Import the API module without loading legacy RAG/agent integrations."""
 
+    # `server` builds its application service at import time.  Keep that
+    # import isolated from a developer's real .env/API key; individual tests
+    # explicitly opt into the configured-key path after import.
+    from app.core import config
+
+    monkeypatch.setattr(config, "OPENAI_API_KEY", "")
+
     class CallbackHandler:
         pass
 
