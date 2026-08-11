@@ -24,6 +24,7 @@ from openai import OpenAI
 
 from app.core import config
 from app.application.interview_service import InterviewService
+from app.interview_model import OpenAIInterviewModel
 from app.tools import ALL_TOOLS, refresh_retriever
 from skills.loader import SkillsLoader
 from rag.indexer import index_file, index_url, ensure_collection
@@ -45,8 +46,29 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 # 全局对象
 redis_client = config.get_redis_client()
 skills_loader = SkillsLoader()
-interview_service = InterviewService(
-    resume_loader=lambda session_id: redis_client.get(f"resume:{session_id}")
+
+
+def build_interview_service(resume_loader):
+    """Build the interview runtime without making an OpenAI request at startup."""
+    interviewer_model = None
+    if config.OPENAI_API_KEY:
+        llm = config.get_llm(temperature=0.4, max_tokens=1200)
+
+        def invoke_text(prompt: str) -> str:
+            result = llm.invoke(prompt)
+            content = getattr(result, "content", result)
+            return content if isinstance(content, str) else str(content)
+
+        interviewer_model = OpenAIInterviewModel(invoke_text)
+
+    return InterviewService(
+        resume_loader=resume_loader,
+        interviewer_model=interviewer_model,
+    )
+
+
+interview_service = build_interview_service(
+    lambda session_id: redis_client.get(f"resume:{session_id}")
 )
 
 # Interviewer 实例缓存（避免每次请求重建 Agent）
