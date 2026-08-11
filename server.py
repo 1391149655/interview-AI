@@ -51,7 +51,7 @@ skills_loader = SkillsLoader()
 def build_interview_service(resume_loader):
     """Build the interview runtime without making an OpenAI request at startup."""
     interviewer_model = None
-    if config.OPENAI_API_KEY:
+    if config.OPENAI_API_KEY or getattr(config, "DEEPSEEK_API_KEY", ""):
         llm = config.get_llm(temperature=0.4, max_tokens=1200)
 
         def invoke_text(prompt: str) -> str:

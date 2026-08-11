@@ -11,9 +11,17 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
 
 # ========== LLM 配置 ==========
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY") or os.getenv("LLM_API_KEY", "")
-OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL") or os.getenv("LLM_API_BASE", "https://api.openai.com/v1")
-OPENAI_MODEL = os.getenv("OPENAI_MODEL") or os.getenv("LLM_MODEL", "gpt-4o-mini")
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+if DEEPSEEK_API_KEY:
+    OPENAI_API_KEY = DEEPSEEK_API_KEY
+    OPENAI_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
+    OPENAI_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+else:
+    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY") or os.getenv("LLM_API_KEY", "")
+    OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL") or os.getenv(
+        "LLM_API_BASE", "https://api.openai.com/v1"
+    )
+    OPENAI_MODEL = os.getenv("OPENAI_MODEL") or os.getenv("LLM_MODEL", "gpt-4o-mini")
 OPENAI_FAST_MODEL = os.getenv("OPENAI_FAST_MODEL") or os.getenv("LLM_MODEL_FAST", OPENAI_MODEL)
 
 # Backward-compatible aliases for the existing server and optional TTS code.
