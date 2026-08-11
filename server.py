@@ -23,6 +23,7 @@ from typing import Optional
 from openai import OpenAI
 
 import config
+from app.application.interview_service import InterviewService
 from tools import ALL_TOOLS, refresh_retriever
 from skills.loader import SkillsLoader
 from rag.indexer import index_file, index_url, ensure_collection
@@ -44,6 +45,9 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 # 全局对象
 redis_client = config.get_redis_client()
 skills_loader = SkillsLoader()
+interview_service = InterviewService(
+    resume_loader=lambda session_id: redis_client.get(f"resume:{session_id}")
+)
 
 # Interviewer 实例缓存（避免每次请求重建 Agent）
 _interviewer_cache = {}
@@ -310,13 +314,9 @@ def health():
 @app.post("/api/chat")
 def chat(query: str, session_id: str = "default_session"):
     """同步对话接口"""
-    # 从缓存获取或创建 Interviewer 实例
-    if session_id not in _interviewer_cache:
-        _interviewer_cache[session_id] = Interviewer(session_id=session_id)
-    master = _interviewer_cache[session_id]
     try:
-        response_payload = master.run(query)
-        output_text = response_payload['output']
+        response = interview_service.handle(session_id, query)
+        output_text = response.text
     except Exception as e:
         import traceback
         traceback.print_exc()
@@ -335,7 +335,8 @@ def chat(query: str, session_id: str = "default_session"):
     return {
         'text': output_text,
         'image_url': image_url,
-        'stage': master.CURRENT_STAGE,
+        'stage': response.stage if 'response' in locals() else 'project',
+        'report_items': response.report_items if 'response' in locals() else [],
     }
 
 
@@ -351,15 +352,11 @@ async def websocket_chat(websocket: WebSocket):
             query = data.get("message", "")
             sid = data.get("session_id", session_id)
 
-            if sid not in _interviewer_cache:
-                _interviewer_cache[sid] = Interviewer(session_id=sid)
-            master = _interviewer_cache[sid]
-
-            await websocket.send_json({"type": "start", "stage": master.CURRENT_STAGE})
+            await websocket.send_json({"type": "start", "stage": "project"})
 
             try:
-                result = await asyncio.to_thread(master.run, query)
-                output_text = result.get("output", "系统繁忙...")
+                response = await asyncio.to_thread(interview_service.handle, sid, query)
+                output_text = response.text
 
                 # 解析图片
                 image_url = None
@@ -374,7 +371,8 @@ async def websocket_chat(websocket: WebSocket):
                     "type": "response",
                     "text": output_text,
                     "image_url": image_url,
-                    "stage": master.CURRENT_STAGE,
+                    "stage": response.stage,
+                    "report_items": response.report_items,
                 })
             except Exception as e:
                 await websocket.send_json({
@@ -402,7 +400,12 @@ async def upload_resume(
         shutil.copyfileobj(file.file, buffer)
 
     resume_text = parse_resume_file(temp_path)
-    redis_client.setex(f"resume:{session_id}", 3600, resume_text)
+    redis_client.setex(
+        f"resume:{session_id}",
+        config.RESUME_RETENTION_DAYS * 24 * 60 * 60,
+        resume_text,
+    )
+    interview_service.reset_session(session_id)
     os.remove(temp_path)
 
     return {
