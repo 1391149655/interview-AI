@@ -24,6 +24,7 @@ def server_module(monkeypatch):
     from app.core import config
 
     monkeypatch.setattr(config, "OPENAI_API_KEY", "")
+    monkeypatch.setattr(config, "DEEPSEEK_API_KEY", "")
 
     class CallbackHandler:
         pass
